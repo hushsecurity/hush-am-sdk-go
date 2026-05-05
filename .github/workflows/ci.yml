@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "main"
+      - "**-ci"
+  pull_request:
+
+jobs:
+  Linear:
+    name: Linear
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Linear PR history
+        uses: NexusPHP/no-merge-commits@v2.4.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check Linear issue link
+        uses: hushsecurity/commit-message-checker@main
+        with:
+          pattern: "^HUSH-[1-9][0-9]* "
+          error: Linear issue link check failed
+          excludeDescription: true
+          checkAllCommitMessages: true
+          accessToken: ${{ secrets.GITHUB_TOKEN }}
+
+  Test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go-version: ["1.24.x", "1.25.x", "1.26.x"]
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Go ${{ matrix.go-version }}
+        uses: actions/setup-go@v6
+        with:
+          go-version: ${{ matrix.go-version }}
+          cache: true
+
+      - name: Verify modules tidy
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.12.2
+
+      - name: Build
+        run: go build ./...
+
+      - name: Test
+        run: go test -race ./...
+
+  Build:
+    runs-on: ubuntu-latest
+    needs: Test
+    if: always()
+    steps:
+      - name: Aggregate test results
+        run: |
+          if [ "${{ needs.Test.result }}" != "success" ]; then
+            echo "test job result: ${{ needs.Test.result }}"
+            exit 1
+          fi
