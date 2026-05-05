@@ -1,0 +1,26 @@
+version: "2"
+linters:
+  enable:
+    - lll
+    - unparam
+  settings:
+    lll:
+      line-length: 88
+      tab-width: 4
+    staticcheck:
+      checks:
+        - "all"
+        - "-ST1000"
+        - "-ST1003"
+        - "-ST1016"
+        - "-ST1020"
+        - "-ST1021"
+        - "-ST1022"
+        - "-QF1008"
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
