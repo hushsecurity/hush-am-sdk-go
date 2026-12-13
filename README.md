@@ -4,6 +4,7 @@ Go SDK for fetching secrets from the Hush access-manager via SPIFFE mTLS.
 
 ## Requirements
 
+- Go 1.25 or later.
 - Hush-am access-manager deployed in the cluster.
 - A SPIRE agent reachable in the pod (provides the SPIFFE SVID for mTLS).
 - The pod's workload identity is bound to a Hush policy granting access to the requested secrets.
