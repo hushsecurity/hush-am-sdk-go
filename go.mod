@@ -1,6 +1,6 @@
 module github.com/hushsecurity/hush-am-sdk-go
 
-go 1.25.0
+go 1.26.0
 
 require github.com/spiffe/go-spiffe/v2 v2.7.0
 

@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Minimum Go version is now 1.25. Go 1.24 is out of support, and current
-  grpc, x/net and x/crypto releases no longer build with it.
+- Minimum Go version is now 1.26. go-spiffe v2.10.0, which verifies peer
+  X509-SVIDs on resumed TLS sessions, requires it.
 
 ## [0.1.0] - 2026-05-10
 
